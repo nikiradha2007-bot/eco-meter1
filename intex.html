@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Eco-Meter | Smart Energy Calculator</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #e8f5e9, #e3f2fd);
+    margin: 0;
+}
+header {
+    background: #2e7d32;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}
+.container {
+    max-width: 900px;
+    background: white;
+    margin: 20px auto;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+h2 { color: #2e7d32; }
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+}
+.appliances label {
+    display: block;
+    margin: 5px 0;
+}
+button {
+    background: #388e3c;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+}
+button:hover {
+    background: #1b5e20;
+}
+.result {
+    background: #f1f8e9;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 8px;
+}
+.badge {
+    padding: 10px;
+    text-align: center;
+    font-size: 18px;
+    margin-top: 10px;
+}
+.green { background: #c8e6c9; color: #1b5e20; }
+.red { background: #ffcdd2; color: #b71c1c; }
+canvas { margin-top: 20px; }
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🌱 Eco-Meter</h1>
+<p>Smart Energy & Carbon Footprint Analyzer</p>
+</header>
+
+<div class="container">
+<h2>Enter Electricity Bill Details</h2>
+
+<input type="number" id="units" placeholder="Units Consumed (kWh)">
+<input type="number" id="bill" placeholder="Bill Amount (₹)">
+
+<h2>Select Appliances Used</h2>
+<div class="appliances">
+<label><input type="checkbox" value="Fan"> Fan</label>
+<label><input type="checkbox" value="Lights"> LED Bulbs</label>
+<label><input type="checkbox" value="Fridge"> Refrigerator</label>
+<label><input type="checkbox" value="Washing"> Washing Machine</label>
+<label><input type="checkbox" value="TV"> Television</label>
+<label><input type="checkbox" value="AC"> Air Conditioner</label>
+<label><input type="checkbox" value="Geyser"> Geyser / Water Heater</label>
+</div>
+
+<button onclick="calculate()">Analyze Energy Usage</button>
+
+<div id="output" class="result" style="display:none;">
+<h2>📊 Your Energy Report</h2>
+<p id="carbon"></p>
+<p id="trees"></p>
+<p id="saving"></p>
+<p id="tips"></p>
+<div id="badge"></div>
+
+<canvas id="chart"></canvas>
+</div>
+</div>
+
+<script>
+function calculate() {
+    let units = document.getElementById("units").value;
+    let bill = document.getElementById("bill").value;
+    let selected = document.querySelectorAll(".appliances input:checked");
+
+    if (units === "" || bill === "" || selected.length === 0) {
+        alert("Please fill all fields and select appliances");
+        return;
+    }
+
+    const emissionFactor = 0.82;
+    const treeAbsorption = 20;
+
+    let carbon = units * emissionFactor;
+    let trees = Math.ceil(carbon / treeAbsorption);
+    let savingMoney = bill * 0.15;
+    let savingCarbon = carbon * 0.15;
+
+    document.getElementById("carbon").innerHTML =
+        `🌫 CO₂ Generated: <b>${carbon.toFixed(2)} kg</b>`;
+
+    document.getElementById("trees").innerHTML =
+        `🌳 Trees Required to Offset: <b>${trees}</b>`;
+
+    document.getElementById("saving").innerHTML =
+        `💰 If optimized, you can save <b>₹${savingMoney.toFixed(0)}</b> and <b>${savingCarbon.toFixed(2)} kg CO₂</b>`;
+
+    let labels = [];
+    let data = [];
+    let tips = [];
+
+    selected.forEach(item => {
+        labels.push(item.value);
+
+        if (item.value === "AC") {
+            data.push(35);
+            tips.push("❄ Use AC at 24–26°C and clean filters regularly.");
+        } else if (item.value === "Geyser") {
+            data.push(20);
+            tips.push("🚿 Limit geyser usage and switch off after heating.");
+        } else if (item.value === "Fridge") {
+            data.push(15);
+            tips.push("🧊 Keep fridge at optimal temperature and avoid overloading.");
+        } else {
+            data.push(10);
+            tips.push("💡 Use energy-efficient versions and switch off when idle.");
+        }
+    });
+
+    document.getElementById("tips").innerHTML =
+        "<b>🔧 Energy Saving Tips:</b><br>" + tips.join("<br>");
+
+    let badge = document.getElementById("badge");
+    if (carbon < 120) {
+        badge.innerHTML = "🏅 GREEN BADGE: Efficient Energy User";
+        badge.className = "badge green";
+    } else {
+        badge.innerHTML = "🚨 RED ALERT: High Energy Consumption";
+        badge.className = "badge red";
+    }
+
+    document.getElementById("output").style.display = "block";
+
+    let ctx = document.getElementById("chart").getContext("2d");
+    if (window.myChart) window.myChart.destroy();
+
+    window.myChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: labels,
+            datasets: [{ data: data }]
+        }
+    });
+}
+</script>
+
+</body>
+</html>
